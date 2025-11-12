@@ -1,6 +1,6 @@
 # Data-quality assessment
 
-## General flow and Summary
+## Summary
 Based on the PDF and CSV file given, I created a Python codebase that assesses data from the point-of-view of an engineer onboarding data from a new vendor/source.
 
 As part of this assessment, I produced:
@@ -14,6 +14,42 @@ As part of this assessment, I produced:
 Below I am summarizing what are the key heuristics used to detect problems, remediation guidance (when to fill vs leave gaps).
 
 I have also included the full Python notebook (with comments and notes).You can create an environment using the `requirements.txt` file in this folder and re-run the notebook.
+
+
+## General flow
+The script contains modular functions — here’s what each check detects and how:
+
+#### Parse & standardize
+
+Detects date-like column names (Date, Timestamp, ts, etc.). Parses many formats and epoch timestamps.
+
+Normalizes numeric columns (Open, High, Low, Close, Volume, Open Interest) using `pd.to_numeric(errors='coerce')`.
+
+#### Missing / parse failures
+
+missing_Date_parsed: Date not parseable → flagged (must be manual/provider review / resolved).
+
+#### Negative values
+
+Any negative in prices, volume, or open interest flagged (these values in the data shouldn’t be negative).
+
+#### Non-integer Volume & Open Interest
+
+Volume and OI are expected to be integer counts. Flags rows where the numeric value is not integer (within a tiny tolerance, i.e. small floating points).
+
+#### OHLC relationship violations
+
+Flags where Low > High, or Low > Open, Low > Close, or High < Open, High < Close.
+
+#### Duplicates
+
+Duplicated rows on key columns (Date_parsed, Symbol) are flagged.
+
+#### Zero Volume and Different OHLC values
+
+Records where there was no trade, yet the OHLC was not same are flagged
+
+
 
 
 ## Remediation heuristics suggested (saved in flagged_rows.csv)
